@@ -1,0 +1,6 @@
+{
+  "name": "AI Website Builder & DB Hub",
+  "description": "AI Website Builder with section management, voice commands, local JWT auth, integrated asset sources (Unsplash, Pexels, Lucide, FontAwesome) and Elementor JSON export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
