@@ -402,14 +402,24 @@ export default function App() {
             freshSections.push(sec);
           });
           setSections(freshSections);
-          showToast(data.isOffline ? 'Rendered offline template layout.' : 'Compiled Gemini layout structures successfully!');
+          if (data.isOffline) {
+            const reason = data.error ? ` (${data.error})` : ' (No API key found)';
+            showToast(`Rendered offline template fallback${reason}.`);
+          } else {
+            showToast('Compiled Gemini layout structures successfully!');
+          }
           setPrompt('');
           // Switch tab directly to configuration so user can edit immediate fields
           setActiveSectionId(freshSections[freshSections.length - 1].id);
           setSidebarTab('config');
         }
       } else {
-        showToast('Server returned diagnostic error.');
+        try {
+          const errData = await response.json();
+          showToast(`Server diagnostic error: ${errData.error || 'Request rejected'}`);
+        } catch {
+          showToast('Server returned diagnostic error.');
+        }
       }
     } catch (err) {
       showToast('Network timeout standardizing dataset.');
@@ -613,6 +623,13 @@ export default function App() {
         setSimulatedToken(data.token);
         setTokenParts(data.parts);
         showToast('JWT Security credentials successfully compiled!');
+      } else {
+        try {
+          const errData = await res.json();
+          showToast(`JWT Compilation Error: ${errData.error || 'Check input fields'}`);
+        } catch {
+          showToast('Server returned diagnostic error compiling JWT.');
+        }
       }
     } catch (err) {
       showToast('Error compiling secure JWT.');
@@ -647,7 +664,14 @@ export default function App() {
         if (data.success !== false) {
           showToast('SQL Transaction executed successfully inside simulated Sandbox.');
         } else {
-          showToast('SQL Error: check syntax options.');
+          showToast(`SQL Error: ${data.error || 'check syntax options.'}`);
+        }
+      } else {
+        try {
+          const errData = await res.json();
+          showToast(`Sandbox Db Error: ${errData.error || 'Execution rejected'}`);
+        } catch {
+          showToast('Server returned diagnostic error executing sandbox query.');
         }
       }
     } catch (err) {
